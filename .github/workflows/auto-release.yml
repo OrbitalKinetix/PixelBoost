@@ -1,0 +1,51 @@
+name: Auto release
+
+# After a green "Build iOS IPA" run on main: tag v<next> (the version in
+# project.yml when it was bumped, else the latest tag's patch +1) and start
+# "Release iOS IPA" on it.
+on:
+  workflow_run:
+    workflows: [ "Build iOS IPA" ]
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - name: Tag the next release
+        id: tag
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          SRC=$(sed -n 's/.*MARKETING_VERSION: *"\(.*\)".*/\1/p' project.yml | head -1)
+          V=$(bash .github/scripts/next-version.sh v "$SHA" "$SRC")
+          if [ -z "$V" ]; then echo "created=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "GitHub Actions"; git config user.email "actions@github.com"
+          git tag -a "v$V" -m "Release PixelBoost v$V" "$SHA"
+          git push origin "v$V"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"; echo "created=true" >> "$GITHUB_OUTPUT"
+      # Tags pushed with GITHUB_TOKEN start no workflows (GitHub's loop guard), so
+      # the release is dispatched explicitly. RELEASE_TOKEN (optional secret, a
+      # token with the workflow scope) is used for the push when set: GITHUB_TOKEN
+      # can't push a tag whose commit changed .github/workflows since the last one.
+      - name: Start the release
+        if: steps.tag.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run "Release iOS IPA" --repo "$GITHUB_REPOSITORY" --ref "${{ steps.tag.outputs.tag }}"
