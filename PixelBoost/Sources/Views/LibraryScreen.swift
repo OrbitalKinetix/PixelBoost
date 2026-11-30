@@ -22,6 +22,7 @@ struct LibraryScreen: View {
                         .buttonStyle(.plain)
                     }
                     historyGrid
+                    CommunityCard().padding(.top, 8)
                 }
                 .padding(.horizontal, 14)
                 .padding(.bottom, 110)

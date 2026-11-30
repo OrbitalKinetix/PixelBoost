@@ -16,6 +16,11 @@ struct SettingsScreen: View {
         NavigationStack {
             Form {
                 Section {
+                    CommunityCard()
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                Section {
                     Picker("Run networks on", selection: $compute) {
                         Text("Auto").tag("auto")
                         Text("GPU").tag("gpu")

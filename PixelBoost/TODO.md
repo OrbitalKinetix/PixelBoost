@@ -1,6 +1,12 @@
 # PixelBoost/ (SwiftUI shell) — to do
 
 Overall tracker: ../RUST-REMAKE.md. Swift here is screens only; every pixel
+
+## 2026-11-29 — Discord community card
+- [x] pb-ffi `community.rs` (ureq, blocking `community_refresh` run via Task.detached), `Views/Community/CommunityCard.swift`
+      at the top of Settings and under the Library grid
+- [ ] Release v5.9 (push v* tag after main builds)
+
 operation is a call into PixelBoostCore (Rust).
 
 - [x] Builds in CI; v5.0.0 released. Needs a test on a real iPhone.
