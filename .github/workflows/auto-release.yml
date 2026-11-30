@@ -22,6 +22,9 @@ jobs:
   release:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
+    env:
+      # A tag pushed with RELEASE_TOKEN starts the release by itself.
+      HAS_PAT: ${{ secrets.RELEASE_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,7 +48,7 @@ jobs:
       # token with the workflow scope) is used for the push when set: GITHUB_TOKEN
       # can't push a tag whose commit changed .github/workflows since the last one.
       - name: Start the release
-        if: steps.tag.outputs.created == 'true'
+        if: steps.tag.outputs.created == 'true' && env.HAS_PAT != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run "Release iOS IPA" --repo "$GITHUB_REPOSITORY" --ref "${{ steps.tag.outputs.tag }}"
