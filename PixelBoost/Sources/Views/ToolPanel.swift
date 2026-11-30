@@ -532,16 +532,16 @@ struct CurveEditor: View {
                     .stroke(.white.opacity(0.15), lineWidth: 1)
                     Path { p in
                         for i in 0..<points.count {
-                            let pt = CGPoint(x: w * CGFloat(i) / CGFloat(points.count - 1), y: h * (1 - points[i]))
+                            let pt = CGPoint(x: w * CGFloat(i) / CGFloat(points.count - 1), y: h * CGFloat(1 - points[i]))
                             if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
                         }
                     }
                     .stroke(tint, lineWidth: 2)
                     ForEach(0..<points.count, id: \.self) { i in
                         Circle().fill(.white).frame(width: 16, height: 16)
-                            .position(x: w * CGFloat(i) / CGFloat(points.count - 1), y: h * (1 - points[i]))
+                            .position(x: w * CGFloat(i) / CGFloat(points.count - 1), y: h * CGFloat(1 - points[i]))
                             .gesture(DragGesture().onChanged { v in
-                                points[i] = min(1, max(0, 1 - v.location.y / h))
+                                points[i] = Double(min(1, max(0, 1 - v.location.y / h)))
                             })
                     }
                 }
